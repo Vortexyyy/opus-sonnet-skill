@@ -48,3 +48,32 @@ Routing
 ```
 
 If the whole task was one subtask, say which single model handled it.
+
+## When not to delegate
+
+If the whole task is tiny (a one-line edit, a single command, a quick question) just do it directly. Routing a trivial task costs more than it saves. Say "handled directly" in the summary instead.
+
+## If a subagent fails
+
+- A call errors or is rate-limited: retry the subtask once on the other model, say so in the summary, and never drop the subtask silently.
+- A subagent returns without evidence (no file paths, no check run): verify it yourself before reporting it as done.
+- Two subagents report conflicting facts: read the code yourself and decide, then mention the conflict.
+
+## Example
+
+Task: `/opus-sonnet fix the race in the session refresh and then reformat auth.ts`
+
+```
+Plan
+| # | Subtask                                   | Difficulty | Model            |
+| 1 | Fix race in session refresh (auth, store) | Hard       | Opus (medium)    |
+| 2 | Reformat auth.ts                          | Easy       | Sonnet           |
+```
+
+These touch the same file, so run them **in order**, not in parallel: fix first, reformat after, so the formatter does not fight the fix.
+
+```
+Routing
+- Fix session-refresh race: Opus 5.5 (medium)
+- Reformat auth.ts: Sonnet 5.5
+```
