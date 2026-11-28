@@ -1,69 +1,81 @@
-<!-- spiced -->
 <p align="center">
-  <img src="docs/banner.svg" alt="opus-sonnet-skill" width="100%">
+  <img src="docs/banner.svg" alt="opus-sonnet-skill — Task-Aware Model Routing for Claude Code" width="100%">
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/claude%20code-slash%20command-fb923c?style=for-the-badge&labelColor=0b0a24" alt="claude%20code">
-  <img src="https://img.shields.io/badge/routes-sonnet%20%E2%80%A2%20opus-f472b6?style=for-the-badge&labelColor=0b0a24" alt="routes">
-  <a href="https://github.com/Vortexyyy/opus-sonnet-skill/stargazers"><img src="https://img.shields.io/github/stars/Vortexyyy/opus-sonnet-skill?style=for-the-badge&color=facc15&labelColor=0b0a24&logo=github" alt="Stars"></a>
+  <img src="https://img.shields.io/badge/Claude%20Code-Slash%20Command-0f172a?style=flat-square&logo=anthropic&logoColor=fb923c" alt="Claude Code">
+  <img src="https://img.shields.io/badge/Routing-Sonnet%20%E2%80%A2%20Opus-0f172a?style=flat-square&logoColor=f472b6" alt="Sonnet and Opus">
+  <img src="https://img.shields.io/badge/License-MIT-0f172a?style=flat-square" alt="MIT License">
 </p>
 
-<h3 align="center">A Claude Code command that splits a task and routes each piece to Sonnet or Opus.</h3>
+<p align="center">
+  <strong>Precision two-tier model routing for Claude Code via <code>/opus-sonnet</code>.</strong><br>
+  Decomposes mixed tasks into subtasks, dispatches fast work to Sonnet and deep reasoning to Opus in parallel.
+</p>
 
-<p align="center"><b>⭐ Like it? <a href="https://github.com/Vortexyyy/opus-sonnet-skill/stargazers">Drop a star</a>. It's free, takes a second, and helps others find it. ⭐</b></p>
+<p align="center">
+  <a href="#how-it-works">How It Works</a> •
+  <a href="#installation">Installation</a> •
+  <a href="#usage">Usage</a> •
+  <a href="#customization">Customization</a> •
+  <a href="#related">Related</a>
+</p>
 
 ---
 
-A [Claude Code](https://claude.com/claude-code) slash command, `/opus-sonnet <task>`, that splits a task into subtasks and routes each to the right model.
+## How It Works
 
-- **Easy** subtasks (renames, formatting, lookups, boilerplate, small single-file edits) go to **Sonnet**.
-- **Medium and hard** subtasks (multi-file changes, debugging, architecture, tricky or ambiguous work) go to **Opus at medium effort**.
-- When unsure, it defaults to Opus.
+When invoked with `/opus-sonnet <task>`, the skill analyzes the request, prints a transparent routing table, executes independent subtasks in parallel using the `Agent` tool, and synthesizes the final result with a per-subtask attribution summary.
 
-It prints a routing table before dispatching, runs independent subtasks in parallel with the `Agent` tool, merges the results, and ends with a summary of which model handled which part.
-
-## Install
-
-Skills live in `~/.claude/skills/<name>/SKILL.md`.
-
-```bash
-git clone https://github.com/Vortexyyy/opus-sonnet-skill ~/.claude/skills/opus-sonnet
+```mermaid
+flowchart LR
+  T["/opus-sonnet &lt;task&gt;"] --> C{"Classify Subtasks"}
+  C -->|Easy / Mechanical| S["Sonnet<br/>Renames · Formatting · Lookups"]
+  C -->|Medium / Hard / Ambiguous| O["Opus (Medium Effort)<br/>Architecture · Debugging · Multi-file"]
+  S --> M["Merge &amp; Attribution Summary"]
+  O --> M
 ```
 
-Start a new Claude Code session. The skill is set to explicit invocation only, so it runs when you type the command.
+| Tier | Target Model | Typical Work |
+| --- | --- | --- |
+| **Easy** | `sonnet` | Renames, formatting, boilerplate, targeted lookups, small single-file edits. |
+| **Medium / Hard** | `opus` *(medium effort)* | Multi-file refactors, root-cause debugging, system design, ambiguous requirements. |
+| **Uncertain** | `opus` *(default)* | Rounds up whenever a mistake would be costly. |
+
+## Installation
+
+Claude Code loads user skills from `~/.claude/skills/<name>/SKILL.md`:
+
+```bash
+git clone https://github.com/Vortexyyy/opus-sonnet-skill.git ~/.claude/skills/opus-sonnet
+```
+
+Start a new Claude Code session. The skill is configured for **explicit invocation only** — it never triggers unexpectedly.
 
 ## Usage
 
-```
+```text
+# Routes exclusively to Sonnet
 /opus-sonnet rename foo to bar in utils.ts
-```
-Routes to Sonnet only.
 
-```
+# Routes to Opus (medium effort)
 /opus-sonnet debug why login intermittently fails across the auth and session modules
+
+# Splits across both models in parallel
+/opus-sonnet fix the session race condition and reformat the touched files
 ```
-Routes to Opus (medium effort).
 
-A mixed task, such as "fix this race condition and then reformat the file", is split between both.
+## Customization
 
-## Notes
+Edit [`SKILL.md`](SKILL.md) to adjust the difficulty rubric, effort levels, or model aliases. The `Agent` tool resolves `sonnet` and `opus` to the latest model in each family; pin full model IDs only when your environment supports explicit version strings.
 
-- The `Agent` tool accepts the aliases `sonnet` and `opus`, which resolve to the latest model of each family. Pin an exact version only where your host allows full model IDs.
-- Edit `SKILL.md` to change the difficulty criteria or the model mapping.
-- Want routing that triggers automatically, with a third tier for very hard tasks? See [model-router](https://github.com/Vortexyyy/model-router-skill).
+## Related
+
+| Repository | Purpose |
+| --- | --- |
+| [**model-router-skill**](https://github.com/Vortexyyy/model-router-skill) | Automatic 3-tier routing (`Fable` / `Opus` / `Sonnet`) with built-in usage quota protection. |
+| [**agent-skills**](https://github.com/Vortexyyy/agent-skills) | Five focused workflow skills for Claude Code and Codex. |
 
 ## License
 
-MIT
-
-
-## 💜 Support
-
-- ⭐ **[Star this repo](https://github.com/Vortexyyy/opus-sonnet-skill/stargazers)** so more people can find it.
-- 🐛 **[Open an issue](https://github.com/Vortexyyy/opus-sonnet-skill/issues)** for bugs or ideas.
-- 📣 Share it with a friend.
-
-<p align="center">
-  <a href="https://github.com/Vortexyyy/opus-sonnet-skill/stargazers"><img src="https://img.shields.io/badge/%E2%AD%90%20Star%20opus--sonnet--skill-8b5cf6?style=for-the-badge&labelColor=0b0a24" alt="Star"></a>
-</p>
+MIT — see [`LICENSE`](LICENSE).
